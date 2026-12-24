@@ -1,0 +1,72 @@
+{
+  "name": "@elberpg/ex-dialog-utils",
+  "version": "1.0.0",
+  "description": "Ready-made dialogs for Expo and React Native: confirm, update available and choose an option. Independent pieces, no native dependencies.",
+  "main": "./lib/index.cjs",
+  "module": "./lib/index.mjs",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "react-native": "./src/index.ts",
+      "import": "./lib/index.mjs",
+      "require": "./lib/index.cjs"
+    }
+  },
+  "files": [
+    "lib/",
+    "src/",
+    "README_ES.md",
+    "screenshots/",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --runInBand",
+    "prepack": "npm run typecheck && npm test && npm run build"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "dialog",
+    "modal",
+    "confirm",
+    "alert",
+    "update",
+    "action-sheet",
+    "bottom-sheet",
+    "picker"
+  ],
+  "author": "elberpg",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elber-code/ex-dialog-utils.git"
+  },
+  "homepage": "https://github.com/elber-code/ex-dialog-utils#readme",
+  "bugs": {
+    "url": "https://github.com/elber-code/ex-dialog-utils/issues"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@react-native/babel-preset": "0.88.0",
+    "@react-native/jest-preset": "0.88.0",
+    "@testing-library/react-native": "^14.1.0",
+    "@types/react": "^19.3.0",
+    "jest": "^30.5.2",
+    "react": "19.3.1",
+    "react-native": "0.88.0",
+    "test-renderer": "^1.0.0",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3"
+  },
+  "react-native": "./src/index.ts",
+  "publishConfig": {
+    "access": "public"
+  }
+}
