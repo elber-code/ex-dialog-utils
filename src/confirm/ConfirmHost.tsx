@@ -31,11 +31,11 @@ export function ConfirmHost({ confirmText = 'Confirm', cancelText = 'Cancel', re
   const request = host.item?.request;
 
   function cancel() {
-    if (!host.busy) host.finish(false);
+    if (host.idle()) host.finish(false);
   }
 
   async function confirm() {
-    if (!request || host.busy) return;
+    if (!request || !host.idle()) return;
     if (!request.onConfirm) {
       host.finish(true);
       return;

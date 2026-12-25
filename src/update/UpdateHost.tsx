@@ -45,12 +45,12 @@ export function UpdateHost({
   const failed = !!host.item && failedId === host.item.id;
 
   function later() {
-    if (!request || request.required || host.busy) return;
+    if (!request || request.required || !host.idle()) return;
     host.finish('later');
   }
 
   async function update() {
-    if (!request || host.busy) return;
+    if (!request || !host.idle()) return;
     setFailedId(null);
     host.setBusy(true);
     try {

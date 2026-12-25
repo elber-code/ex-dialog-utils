@@ -11,6 +11,9 @@ export function useDialogHost<Request, Result>(store: DialogStore<Request, Resul
   const [closingId, setClosingId] = useState<number | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const settle = useRef<(() => void) | null>(null);
+  // Refs, not state: two taps can arrive before the next render
+  const busyRef = useRef<number | null>(null);
+  const closingRef = useRef<number | null>(null);
   const shown = useRef<DialogItem<Request, Result> | null>(null);
   const { queue, activeHost } = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 
@@ -38,6 +41,7 @@ export function useDialogHost<Request, Result>(store: DialogStore<Request, Resul
       store.remove(item.id);
       done();
     };
+    closingRef.current = item.id;
     setClosingId(item.id);
   }
 
@@ -46,19 +50,26 @@ export function useDialogHost<Request, Result>(store: DialogStore<Request, Resul
     visible: !!current && closingId !== current.id,
     busy: !!current && busyId === current.id,
     setBusy(busy: boolean) {
-      setBusyId(busy && current ? current.id : null);
+      busyRef.current = busy && current ? current.id : null;
+      setBusyId(busyRef.current);
+    },
+    /** False while its work is running or once it is closing */
+    idle(): boolean {
+      return !!current && busyRef.current !== current.id && closingRef.current !== current.id;
     },
     finish(result: Result) {
-      if (!current || closingId === current.id) return;
+      if (!current || closingRef.current === current.id) return;
       close(current, () => current.resolve(result));
     },
     fail(error: unknown) {
-      if (!current || closingId === current.id) return;
+      if (!current || closingRef.current === current.id) return;
       close(current, () => current.reject(error));
     },
     onClosed() {
       const run = settle.current;
       settle.current = null;
+      busyRef.current = null;
+      closingRef.current = null;
       setBusyId(null);
       run?.();
     },

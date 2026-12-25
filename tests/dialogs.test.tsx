@@ -221,6 +221,52 @@ test('ocultar uno que esperaba turno no estorba a los siguientes', async () => {
   expect(view.queryByText('Nunca')).toBeNull();
 });
 
+test('cancelar y confirmar en el mismo instante no ejecuta la acción', async () => {
+  const onConfirm = jest.fn();
+  let buttons!: { confirm: () => void; cancel: () => void };
+  await render(
+    <ConfirmHost
+      render={(props) => {
+        buttons = props;
+        return <Text>{props.request.title}</Text>;
+      }}
+    />,
+  );
+  let answer!: Promise<boolean>;
+  await act(async () => {
+    answer = ExConfirm.ask({ title: 'Pagar', onConfirm });
+  });
+  await act(async () => {
+    buttons.cancel();
+    buttons.confirm();
+  });
+  await settle();
+  await expect(answer).resolves.toBe(false);
+  expect(onConfirm).not.toHaveBeenCalled();
+});
+
+test('dos toques en el mismo instante ejecutan la acción una sola vez', async () => {
+  const onConfirm = jest.fn(() => Promise.resolve());
+  let confirm!: () => void;
+  await render(
+    <ConfirmHost
+      render={(props) => {
+        confirm = props.confirm;
+        return <Text>{props.request.title}</Text>;
+      }}
+    />,
+  );
+  await act(async () => {
+    void ExConfirm.ask({ title: 'Pagar', onConfirm });
+  });
+  await act(async () => {
+    confirm();
+    confirm();
+  });
+  await settle();
+  expect(onConfirm).toHaveBeenCalledTimes(1);
+});
+
 test('comparar versiones', () => {
   expect(isNewerVersion('1.10.0', '1.9.3')).toBe(true);
   expect(isNewerVersion('2.0', '2.0.0')).toBe(false);
